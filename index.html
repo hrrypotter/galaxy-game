@@ -6,10 +6,8 @@
     <title>Galaxy Miner | Official Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        
         :root { --bg-dark: #020617; --card-bg: rgba(15, 23, 42, 0.6); --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.3); }
         body { background-color: var(--bg-dark); color: #e2e8f0; font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #020617 100%); }
         .sidebar { height: 100vh; width: 280px; position: fixed; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(12px); border-right: 1px solid rgba(255, 255, 255, 0.05); overflow-y: auto; z-index: 50; }
@@ -28,20 +26,20 @@
         .nav-link { display: flex; align-items: center; padding: 14px 20px; color: #94a3b8; border-radius: 12px; margin-bottom: 8px; transition: 0.2s; }
         .nav-link:hover { background: rgba(99, 102, 241, 0.15); color: #fff; }
         .status-dot { height: 8px; width: 8px; background: #22c55e; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 10px #22c55e; }
-        
-        /* Illuminati Fixed Styling for Mobile & Desktop */
-        .illuminati-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0.3;
-            transition: opacity 0.7s, transform 0.5s;
-            cursor: pointer;
-            margin: 0 auto;
-            width: 100%;
-            padding-bottom: 20px;
-        }
+        .illuminati-container { display: flex; justify-content: center; align-items: center; opacity: 0.3; transition: opacity 0.7s, transform 0.5s; cursor: pointer; margin: 0 auto; width: 100%; padding-bottom: 20px; }
         .illuminati-container:hover { opacity: 1; transform: scale(1.1); }
+
+        /* ---- Galaxy Gifts (virtual coins) ---- */
+        .gx-btn { background: linear-gradient(180deg,#fbbf24,#f59e0b); color:#111; font-weight:800; border-radius:14px; padding:12px 18px; transition:.2s; }
+        .gx-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .gx-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+        .gx-chip { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:999px; padding:6px 14px; font-size:.75rem; font-weight:700; color:#cbd5e1; cursor:pointer; }
+        .gx-chip.on { background:#fbbf24; color:#111; }
+        .gx-slot { background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:12px 6px; text-align:center; }
+        .gx-slot.locked { opacity:.35; }
+        .mine { aspect-ratio:1; border-radius:12px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); font-size:1.4rem; transition:.15s; }
+        .mine:hover:not(:disabled) { background:rgba(99,102,241,.3); }
+        .mine.gem { background: rgba(16,185,129,.25); } .mine.bomb { background: rgba(239,68,68,.3); }
     </style>
 </head>
 <body>
@@ -54,6 +52,7 @@
         <nav>
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-4 px-2">Official Navigation</p>
             <a href="#speed" class="nav-link"><i class="fas fa-bolt-lightning w-5"></i> Boost Engine</a>
+            <a href="#gifts" class="nav-link"><i class="fas fa-gift w-5"></i> Galaxy Gifts</a>
             <a href="#fjoin" class="nav-link"><i class="fas fa-shield-halved w-5"></i> Force Join</a>
             <a href="#dl" class="nav-link"><i class="fas fa-cloud-arrow-down w-5"></i> Media Downloader</a>
             <a href="#commands" class="nav-link"><i class="fas fa-terminal w-5"></i> System Commands</a>
@@ -72,17 +71,70 @@
                 <span class="bg-white/10 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-6 inline-block border border-white/10">Premium Cluster</span>
                 <h1 class="text-4xl md:text-5xl font-black mb-6 tracking-tighter">UNLEASH GALAXY POWER</h1>
                 <p class="text-slate-300 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">Activate high-speed engine to unlock 4K downloads and priority data scanning.</p>
-                
                 <a href="https://gplinks.co/q3EcaMT" target="_blank" rel="noreferrer" onclick="window.location.replace('https://gplinks.co/q3EcaMT');" class="btn-boost items-center gap-3 text-lg">
                     <i class="fas fa-bolt"></i> VERIFY & ACTIVATE SPEED
                 </a>
-                
                 <p class="mt-8 text-xs text-slate-400 font-medium opacity-70 italic">Note: Verification via GPLinks is mandatory for session bypass and premium activation.</p>
             </div>
         </div>
 
+        <!-- ================= GALAXY GIFTS ================= -->
+        <div id="gifts" class="glass-card p-6 md:p-8 mb-8 max-w-6xl" style="height:auto">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <h3 class="section-title !mb-0"><i class="fas fa-gift text-amber-400"></i> Galaxy Gifts</h3>
+                <div class="text-right">
+                    <p class="text-3xl font-black text-amber-300">🪙 <span id="bal">0</span></p>
+                    <p class="text-xs text-slate-400">+<span id="rate">0</span>/h · Level <span id="lvl">1</span></p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button class="gx-chip on" data-tab="shelf">Earning shelf</button>
+                <button class="gx-chip" data-tab="boxes">Gift boxes</button>
+                <button class="gx-chip" data-tab="mines">Mines</button>
+                <button class="gx-chip" data-tab="league">League</button>
+                <button class="gx-chip" data-tab="how">How it works</button>
+            </div>
+
+            <div data-pane="shelf">
+                <p class="text-sm text-slate-400 mb-3">Your shelf earns Giftcoin every hour. Pouch: <b id="pouch">0</b> / <span id="cap">0</span></p>
+                <div id="shelf" class="grid grid-cols-3 md:grid-cols-6 gap-3 mb-5"></div>
+                <button id="claim" class="gx-btn w-full text-lg">Claim 0</button>
+            </div>
+
+            <div data-pane="boxes" hidden>
+                <p class="text-sm text-slate-400 mb-3">Daily gift box · complete today's tasks (<span id="tdone">0</span>/3)</p>
+                <div id="tasks" class="space-y-2 mb-6"></div>
+                <button id="openDaily" class="gx-btn mb-6" disabled>Complete today's tasks</button>
+                <p class="text-sm text-slate-400 mb-3">Classic gift boxes · pick a tier</p>
+                <div id="tiers" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+                <p id="boxMsg" class="mt-4 text-sm text-emerald-300 min-h-[1.5rem]"></p>
+            </div>
+
+            <div data-pane="mines" hidden>
+                <div class="flex flex-wrap items-end gap-3 mb-4">
+                    <label class="text-xs text-slate-400">Bet<br><select id="bet" class="bg-slate-900 rounded-lg p-2 text-sm"><option>100</option><option>1000</option><option>10000</option></select></label>
+                    <label class="text-xs text-slate-400">Mines<br><select id="mc" class="bg-slate-900 rounded-lg p-2 text-sm"><option>3</option><option>5</option><option>8</option></select></label>
+                    <button id="mStart" class="gx-btn">Start</button>
+                    <button id="mCash" class="gx-btn" disabled>Collect</button>
+                    <span id="mInfo" class="text-sm text-slate-300"></span>
+                </div>
+                <div id="grid" class="grid grid-cols-5 gap-2 max-w-sm"></div>
+            </div>
+
+            <div data-pane="league" hidden>
+                <div id="board" class="space-y-2"></div>
+            </div>
+
+            <div data-pane="how" hidden class="text-sm text-slate-300 space-y-2">
+                <p>1. <b>Complete tasks</b> — open a task, finish it, then claim it.</p>
+                <p>2. <b>Earn Giftcoin</b> — every claimed task pays straight into your balance.</p>
+                <p>3. <b>Open boxes</b> — spend coins on a box to win bigger gifts for your shelf.</p>
+                <p>4. <b>Level up</b> — higher levels unlock more shelf slots and a bigger pouch.</p>
+            </div>
+            <p class="mt-6 text-[11px] text-slate-500 italic">Giftcoin is a virtual in-page score for fun. It has no cash value and is stored only in your browser.</p>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mb-8">
-            
             <div id="fjoin" class="glass-card p-8">
                 <img src="https://cdn-icons-png.flaticon.com/512/2910/2910768.png" class="w-16 h-16 mb-4 opacity-80" alt="Security">
                 <h3 class="section-title"><i class="fas fa-user-lock text-indigo-400"></i> Force Join Pro</h3>
@@ -90,7 +142,6 @@
                 <p class="text-[11px] text-indigo-300/60 mb-6 italic">Secure your community with automated gatekeeping and spam reduction.</p>
                 <div class="bg-black/20 p-3 rounded-xl border border-white/5 flex justify-between items-center"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Command</span><span class="command-badge">/setup</span></div>
             </div>
-
             <div id="dl" class="glass-card p-8">
                 <img src="https://cdn-icons-png.flaticon.com/512/720/720234.png" class="w-16 h-16 mb-4 opacity-80" alt="Download">
                 <h3 class="section-title"><i class="fas fa-clapperboard text-pink-400"></i> Media Engine</h3>
@@ -98,7 +149,6 @@
                 <p class="text-[11px] text-pink-300/60 mb-6 italic">Optimized for ultra-fast processing and original quality preservation.</p>
                 <div class="flex gap-3"><span class="text-[10px] font-bold text-slate-400 bg-white/5 px-3 py-1 rounded-lg">HD VIDEO</span><span class="text-[10px] font-bold text-slate-400 bg-white/5 px-3 py-1 rounded-lg">DIRECT LINK</span></div>
             </div>
-
             <div id="terabox" class="glass-card p-8">
                 <img src="https://cdn-icons-png.flaticon.com/512/3135/3135706.png" class="w-16 h-16 mb-4 opacity-80" alt="Profit">
                 <h3 class="section-title"><i class="fas fa-sack-dollar text-emerald-400"></i> TeraBox Profit</h3>
@@ -106,14 +156,12 @@
                 <p class="text-[11px] text-emerald-300/60 mb-6 italic">Monetize your traffic instantly with automatic link shortening and high CPM rates.</p>
                 <div class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2"><i class="fas fa-check-circle"></i> Revenue Stream Active</div>
             </div>
-
             <div id="scanner" class="glass-card p-8">
                 <img src="https://cdn-icons-png.flaticon.com/512/2569/2569102.png" class="w-16 h-16 mb-4 opacity-80" alt="Scanner">
                 <h3 class="section-title"><i class="fas fa-search text-slate-400"></i> User Scanner</h3>
                 <p class="text-slate-400 mb-6 text-sm leading-relaxed">Extract deep user history, phone status, and first-seen dates from database.</p>
                 <span class="command-badge">/scan [UserID]</span>
             </div>
-
             <div id="tagging" class="glass-card p-8 md:col-span-2">
                 <img src="https://cdn-icons-png.flaticon.com/512/5602/5602732.png" class="w-16 h-16 mb-4 opacity-80" alt="Tagging">
                 <h3 class="section-title"><i class="fas fa-at text-amber-400"></i> Smart Tagging Matrix</h3>
@@ -123,59 +171,24 @@
                     <div class="bg-red-500/10 p-4 rounded-xl border border-red-500/20 text-center"><p class="text-[10px] font-bold text-red-400 mb-2">HALT PROCESS</p><span class="command-badge !text-red-400 !border-red-500/30">/cancel</span></div>
                 </div>
             </div>
-
             <div id="commands" class="glass-card p-8 md:col-span-2">
                 <img src="https://cdn-icons-png.flaticon.com/512/9068/9068672.png" class="w-16 h-16 mb-4 opacity-80" alt="Core">
                 <h3 class="section-title"><i class="fas fa-terminal text-indigo-400"></i> Core System Commands</h3>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/lock</p>
-                        <p class="text-[10px] text-slate-500">Restrict Media</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/unlock</p>
-                        <p class="text-[10px] text-slate-500">Remove Rules</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/mute</p>
-                        <p class="text-[10px] text-slate-500">Silence User</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/unmute</p>
-                        <p class="text-[10px] text-slate-500">Allow Chat</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/free</p>
-                        <p class="text-[10px] text-slate-500">Give Access</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/unfree</p>
-                        <p class="text-[10px] text-slate-500">Revoke Access</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/kickme</p>
-                        <p class="text-[10px] text-slate-500">Self Leave</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/restart</p>
-                        <p class="text-[10px] text-slate-500">Reboot Bot</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/clearcache</p>
-                        <p class="text-[10px] text-slate-500">Clean Server</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/minerdel</p>
-                        <p class="text-[10px] text-slate-500">Delete Msg</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/mineralldel</p>
-                        <p class="text-[10px] text-slate-500">Bulk Delete</p>
-                    </div>
-                    <div class="bg-white/5 p-3 rounded-xl border border-white/5">
-                        <p class="command-badge-small mb-1">/start</p>
-                        <p class="text-[10px] text-slate-500">Main Menu</p>
-                    </div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/lock</p><p class="text-[10px] text-slate-500">Restrict Media</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/unlock</p><p class="text-[10px] text-slate-500">Remove Rules</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/mute</p><p class="text-[10px] text-slate-500">Silence User</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/unmute</p><p class="text-[10px] text-slate-500">Allow Chat</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/free</p><p class="text-[10px] text-slate-500">Give Access</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/unfree</p><p class="text-[10px] text-slate-500">Revoke Access</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/reset</p><p class="text-[10px] text-slate-500">Reset Settings</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/kickme</p><p class="text-[10px] text-slate-500">Self Leave</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/restart</p><p class="text-[10px] text-slate-500">Reboot Bot</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/clearcache</p><p class="text-[10px] text-slate-500">Clean Server</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/minerdel</p><p class="text-[10px] text-slate-500">Delete Msg</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/mineralldel</p><p class="text-[10px] text-slate-500">Bulk Delete</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/link</p><p class="text-[10px] text-slate-500">Group Link</p></div>
+                    <div class="bg-white/5 p-3 rounded-xl border border-white/5"><p class="command-badge-small mb-1">/start</p><p class="text-[10px] text-slate-500">Main Menu</p></div>
                 </div>
             </div>
         </div>
@@ -187,12 +200,20 @@
                 <i class="fas fa-shield-halved hover:text-indigo-400 cursor-pointer"></i>
                 <i class="fas fa-code hover:text-indigo-400 cursor-pointer"></i>
             </div>
-            
             <div class="illuminati-container">
                 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Illuminati_triangle_eye.png/100px-Illuminati_triangle_eye.png" width="30" alt="Eye">
             </div>
         </footer>
     </div>
 
-</body>
-</html>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'galaxyGifts_v1';
+  var GIFTS = ['🧦','🧪','💀','🕶️','🎁','🧸','👑','💎','🍭','🐶','🚀','🔮'];
+  var TIERS = [['Bronze',7000],['Silver',12500],['Gold',33000],['Ultimate',77000]];
+  var TASKS = ['Follow the official channel','Share your invite 3 times','Join the official chat'];
+  var S = { coins: 5000, shelf: [], last: Date.now(), tasks: [false,false,false], day: new Date().toDateString(), xp: 0 };
+  try { var r = JSON.parse(localStorage.getItem(KEY)); if (r) S = r; } catch (e) {}
+  if (S.day !== new Date().toDateString()) { S.day = new Date().toDateString(); S.tasks = [false,false,false]; }
+  i
